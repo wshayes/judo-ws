@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy to Cloudflare Pages
 
 on:
   push:
@@ -7,12 +7,10 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # Let a running deploy finish rather than cancelling it mid-publish.
 concurrency:
-  group: pages
+  group: pages-deploy
   cancel-in-progress: false
 
 defaults:
@@ -20,22 +18,23 @@ defaults:
     shell: bash
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://auburnjudo.club
     env:
-      # Keep in step with your local `hugo version`.
+      # Building here rather than in Cloudflare's build image is the point of
+      # this workflow: the Cloudflare-side build was pinned to Hugo 0.111.3,
+      # which predates the template system these layouts use.
       HUGO_VERSION: 0.164.0
       TZ: America/New_York
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Pages
-        id: pages
-        uses: actions/configure-pages@v6
-
-      # The *extended* edition is required — not for Sass (there is none any
-      # more) but because it is what encodes the WebP images the gallery uses.
+      # The *extended* edition is required — not for Sass (there is none) but
+      # because it is what encodes the WebP images the gallery relies on.
       - name: Install Hugo extended
         run: |
           curl -sfL --output-dir "${{ runner.temp }}" -O \
@@ -45,8 +44,9 @@ jobs:
           echo "${HOME}/.local/hugo" >> "${GITHUB_PATH}"
 
       # Cache entries are immutable, so a fixed key would never refresh.
-      # Keying on run_id with a restore-key prefix gives a rolling cache:
-      # each run restores the newest and writes a fresh one.
+      # Keying on run_id with a restore-keys prefix gives a rolling cache.
+      # This works only because [caches.images] in hugo.toml points Hugo's
+      # image cache at cacheDir instead of ./resources/_gen.
       - name: Restore Hugo cache
         id: cache-restore
         uses: actions/cache/restore@v6
@@ -56,12 +56,11 @@ jobs:
           restore-keys: |
             hugo-${{ runner.os }}-${{ env.HUGO_VERSION }}-
 
+      # No --baseURL override: hugo.toml is the single source of truth, so the
+      # canonical/OpenGraph URLs cannot pick up a preview-deployment hostname
+      # the way the previous Cloudflare-side build did.
       - name: Build
-        run: |
-          hugo build \
-            --gc \
-            --minify \
-            --cacheDir "${{ runner.temp }}/hugo_cache"
+        run: hugo --gc --minify --cacheDir "${{ runner.temp }}/hugo_cache"
 
       - name: Save Hugo cache
         uses: actions/cache/save@v6
@@ -70,18 +69,9 @@ jobs:
           path: ${{ runner.temp }}/hugo_cache
           key: ${{ steps.cache-restore.outputs.cache-primary-key }}
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
+      - name: Publish to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
         with:
-          path: ./public
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy public --project-name=judo-ws --branch=main

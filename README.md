@@ -87,88 +87,60 @@ Output goes to `public/`, which is deliberately not committed.
 
 Push to `main`. That's the whole process.
 
-`.github/workflows/deploy.yml` builds the site with Hugo extended and publishes
-it to GitHub Pages. You can watch a run under the repository's **Actions** tab,
-and re-run it manually from there ("Run workflow") without pushing anything.
+`.github/workflows/deploy.yml` builds the site with Hugo extended on a GitHub
+runner and publishes the result to **Cloudflare Pages** (project `judo-ws`),
+which serves <https://auburnjudo.club>.
 
-There is no build step to run by hand, and `public/` is never committed — the
-old habit of committing built output is what broke deploys in 2023.
+Watch runs under the repository's **Actions** tab; you can also re-run one from
+there ("Run workflow") without pushing.
+
+### Why GitHub Actions builds it, and not Cloudflare
+
+Cloudflare Pages can build straight from the repo, and used to. Its build image
+was pinned to **Hugo 0.111.3**, which predates the template system these layouts
+use, so a Cloudflare-side build now fails outright. Building on a runner where
+the Hugo version is pinned in the workflow removes that whole class of problem —
+and it fixed a second bug: the old Cloudflare build injected a preview
+deployment hostname as the baseURL, which is why the live site's logo linked to
+`471660d2.judo-ws.pages.dev`. The workflow passes no `--baseURL`, so `hugo.toml`
+is the single source of truth.
 
 ### First-time setup (once)
 
-1. **Repository → Settings → Pages → Source: `GitHub Actions`.**
-2. Push to `main` and confirm the workflow goes green.
-3. Set up the custom domain (below).
+1. **Create a Cloudflare API token** with the **Cloudflare Pages → Edit**
+   permission (Cloudflare dashboard → My Profile → API Tokens). The DNS token in
+   `~/.cloudflare.env` is *not* sufficient — it cannot touch Pages.
+2. Add it to the repository: **Settings → Secrets and variables → Actions → New
+   repository secret**, named `CLOUDFLARE_API_TOKEN`.
+   (`CLOUDFLARE_ACCOUNT_ID` is already set.)
+3. **Turn off Cloudflare's own git integration** for the `judo-ws` Pages project
+   (Cloudflare → Workers & Pages → judo-ws → Settings → Builds & deployments →
+   disconnect the GitHub repo). Otherwise every push triggers two builds: this
+   workflow, and Cloudflare's own failing Hugo 0.111.3 build.
 
----
+Until step 1 and 2 are done the workflow will fail at the publish step with an
+authentication error. Everything before that step still runs, so a failure there
+means the build itself was fine.
 
 ## Custom domain: auburnjudo.club
 
-DNS is managed in **Cloudflare**. Read the warning before you start — it is the
-single most common way this goes wrong.
+**Already configured — no DNS changes are needed.** The domain is registered in
+Cloudflare and points at the Pages project:
 
-> [!WARNING]
-> **Every GitHub-pointing record must be "DNS only" (grey cloud), not proxied
-> (orange cloud).**
->
-> GitHub gets its HTTPS certificate through an HTTP challenge: Let's Encrypt
-> requests `http://auburnjudo.club/.well-known/acme-challenge/…` and expects
-> GitHub's servers to answer. With Cloudflare's proxy on, Cloudflare answers
-> instead, the challenge never reaches GitHub, and the certificate is never
-> issued. GitHub shows *"Certificate not yet created"* and **Enforce HTTPS stays
-> greyed out**.
->
-> The nasty part: Cloudflare serves its own certificate, so the site looks
-> perfectly fine in a browser with a padlock. You don't find out until the
-> renewal fails months later.
+| Type | Name | Content | Proxy |
+|---|---|---|---|
+| CNAME | `@` | `judo-ws.pages.dev` | Proxied (orange) |
+| CNAME | `www` | `judo-ws.pages.dev` | Proxied (orange) |
 
-### DNS records
+Proxied is correct here. Cloudflare Pages is served through Cloudflare's own
+edge, so the orange cloud is required, and TLS is issued and renewed
+automatically. (If you ever move this site to GitHub Pages, that advice inverts
+completely — GitHub's certificate is issued by an HTTP challenge that a proxied
+record intercepts, so records would have to be grey-cloud until the certificate
+is issued.)
 
-In **Cloudflare → DNS → Records**, all with proxy status **DNS only**:
-
-| Type | Name | Content |
-|---|---|---|
-| A | `@` | `185.199.108.153` |
-| A | `@` | `185.199.109.153` |
-| A | `@` | `185.199.110.153` |
-| A | `@` | `185.199.111.153` |
-| AAAA | `@` | `2606:50c0:8000::153` |
-| AAAA | `@` | `2606:50c0:8001::153` |
-| AAAA | `@` | `2606:50c0:8002::153` |
-| AAAA | `@` | `2606:50c0:8003::153` |
-| CNAME | `www` | `wshayes.github.io` |
-
-Also set **Cloudflare → SSL/TLS → Edge Certificates → Always Use HTTPS = OFF**
-while the certificate is being issued. It redirects the plaintext challenge and
-breaks issuance just as effectively as the proxy does.
-
-### Order of operations
-
-1. Confirm the Actions deploy works first.
-2. Add the DNS records above, all grey-cloud.
-3. **Settings → Pages → Custom domain** → `auburnjudo.club` → Save.
-   Wait for *"DNS check successful"*.
-4. Wait for **"Certificate created"** — minutes to about an hour. Then tick
-   **Enforce HTTPS**. Do not go further until this is ticked.
-5. Optional: only now may you turn the A/AAAA records orange, and if you do, set
-   **SSL/TLS encryption mode = Full (strict)** — anything less causes a redirect
-   loop. **Leave the `www` CNAME grey**: GitHub's redirect and its ~90-day
-   automatic certificate renewal both need unproxied reachability.
-
-   Honestly, GitHub Pages is already on a CDN with free TLS. Unless you
-   specifically want Cloudflare's analytics or WAF, skip step 5 entirely.
-
-`static/CNAME` holds the domain so the setting survives redeploys, and
-`baseURL` in `hugo.toml` must match it.
-
-### If it gets stuck
-
-*"Enforce HTTPS unavailable"* / *"Certificate not yet created"*: set every
-GitHub-pointing record to grey cloud, then **remove and re-add** the custom
-domain in Pages settings. Removing and re-adding is what re-triggers issuance —
-DNS changes alone will not.
-
----
+`baseURL` in `hugo.toml` must match the domain. It is the only place the
+production URL is written.
 
 ## Troubleshooting
 
@@ -186,7 +158,13 @@ a few seconds. Afterwards it's near-instant locally, and CI caches the results
 between runs.
 
 **Local changes look right but the live site doesn't update**
-Check the Actions tab for a failed run. Also confirm you pushed to `main`.
+Check the Actions tab for a failed run, and confirm you pushed to `main`. If the
+run is green but the site is stale, check Cloudflare → Workers & Pages → judo-ws
+→ Deployments to see which deployment is serving production.
+
+**The publish step fails with an authentication error**
+`CLOUDFLARE_API_TOKEN` is missing, expired, or lacks the Cloudflare Pages → Edit
+permission. A DNS-scoped token will not work.
 
 ---
 
@@ -220,6 +198,8 @@ A few decisions worth knowing before changing things:
 - **No theme.** The site previously used a theme as a git submodule, which had
   local edits that existed on one laptop and nowhere else, so a fresh clone built
   a different-looking site. Templates now live in this repository.
+- **The build happens in CI, not in Cloudflare.** See "Why GitHub Actions builds
+  it" above — Cloudflare's build image is too old for these templates.
 - **`resources/` is never committed.** `[caches.images]` in `hugo.toml` points
   Hugo's image cache at the build cache directory, which is what lets CI cache it
   properly. Committing generated output was a workaround for this and is no
