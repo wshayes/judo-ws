@@ -1,0 +1,13 @@
+{{ define "main" }}
+<article class="prose page">
+  <h1>{{ .Title }}</h1>
+  {{ with .Params.portrait }}
+    {{ with resources.Get . }}
+      {{ $p := .Process "fill 360x360 Smart webp q82 photo" }}
+      <img class="portrait" src="{{ $p.RelPermalink }}" width="360" height="360"
+           alt="Shihan Jean Thebeau" decoding="async">
+    {{ end }}
+  {{ end }}
+  {{ .Content }}
+</article>
+{{ end }}

@@ -1,0 +1,32 @@
+baseURL = 'https://auburnjudo.club/'
+locale = 'en-us'
+title = 'Auburn Judo Club'
+enableRobotsTXT = true
+
+# No blog, no tags — don't generate empty taxonomy pages or a feed for them.
+disableKinds = ['taxonomy', 'term', 'rss']
+
+[params]
+  description = "Adults-only recreational judo in Auburn, Massachusetts. Wednesdays 6-8pm and Saturdays 9-11am. Non-competitive, fundamentals-first, judo as a lifelong sport."
+  email = 'william.s.hayes@gmail.com'
+  venue = "Auburn Sportsman's Club Meeting Hall"
+  address = '50 Elm St., Auburn, MA 01501'
+  mapURL = 'https://maps.google.com/?q=50+Elm+St,+Auburn,+MA+01501'
+  membershipURL = 'https://auburnsportsmansclub.com/index.php/membership/'
+  cost = '$125 per year'
+  schedule = 'Wednesdays 6-8pm and Saturdays 9-11am'
+
+# Without these, Hugo writes processed images into ./resources/_gen, which
+# --cacheDir never sees. That mismatch is why resources/ was force-committed in
+# 2023 to work around slow builds. Pointing the caches at cacheDir is the fix
+# and is what makes the CI cache in .github/workflows/deploy.yml actually work.
+[caches.images]
+  dir = ':cacheDir/images'
+[caches.assets]
+  dir = ':cacheDir/assets'
+
+[markup.goldmark.renderer]
+  unsafe = true          # content/faq.md uses native <details>/<summary>
+
+[markup.goldmark.parser]
+  wrapStandAloneImageWithinParagraph = false

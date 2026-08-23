@@ -1,0 +1,73 @@
+{{ define "main" }}
+
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Auburn, Massachusetts &middot; Adults 16+</p>
+    <h1>Judo as a <em>lifelong</em> sport.</h1>
+    <p class="lede">{{ .Params.tagline }}</p>
+    <p class="hero-actions">
+      <a class="btn" href="{{ "get-started/" | relURL }}">Come to a class</a>
+      <a class="btn btn-quiet" href="{{ "classes/" | relURL }}">Class times</a>
+    </p>
+  </div>
+  {{ with resources.Get "images/judo-banner.png" }}
+    {{ $sm := .Process "resize 900x webp q85" }}
+    {{ $lg := .Process "resize 1800x webp q85" }}
+    <img class="hero-art"
+         src="{{ $sm.RelPermalink }}"
+         srcset="{{ $sm.RelPermalink }} 900w, {{ $lg.RelPermalink }} 1800w"
+         sizes="(min-width: 55rem) 55vw, 92vw"
+         width="{{ $lg.Width }}" height="{{ $lg.Height }}"
+         alt="Illustration of three pairs of judoka practising throws in white and blue judogi"
+         fetchpriority="high" decoding="async">
+  {{ end }}
+</section>
+
+<section class="practical">
+  <h2 class="sr-only">Practical details</h2>
+  <dl>
+    <div><dt>When</dt><dd>Wednesdays 6&ndash;8pm<br>Saturdays 9&ndash;11am</dd></div>
+    <div><dt>Where</dt><dd>{{ site.Params.venue }}<br>{{ site.Params.address }}</dd></div>
+    <div><dt>Cost</dt><dd>{{ site.Params.cost }}<br><span class="fine">Just the Sportsman&rsquo;s Club membership</span></dd></div>
+    <div><dt>Who</dt><dd>Adults 16 and over<br><span class="fine">No experience needed</span></dd></div>
+  </dl>
+</section>
+
+{{ with .Content }}<section class="intro"><div class="prose">{{ . }}</div></section>{{ end }}
+
+<section class="pillars">
+  <h2>Why people stay</h2>
+  <div class="pillar-grid">
+    {{ range .Params.pillars }}
+      <article>
+        <span class="pillar-icon" aria-hidden="true">{{ partial "icon.html" .icon }}</span>
+        <h3>{{ .title }}</h3>
+        {{ .body | markdownify }}
+      </article>
+    {{ end }}
+  </div>
+</section>
+
+{{ with .Site.GetPage "/gallery" }}
+  <section class="gallery-teaser">
+    <div class="teaser-head">
+      <h2>On the mat</h2>
+      <a href="{{ .RelPermalink }}">See the whole gallery</a>
+    </div>
+    <div class="teaser-grid">
+      {{ range first 4 (.Resources.ByType "image") }}
+        {{ $t := .Process "resize 500x webp q78 photo" }}
+        <img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}"
+             alt="" aria-hidden="true" loading="lazy" decoding="async">
+      {{ end }}
+    </div>
+  </section>
+{{ end }}
+
+<section class="cta">
+  <h2>Ready to try it?</h2>
+  <p>Email first and we&rsquo;ll make sure you turn up on a night we&rsquo;re actually there. We can answer questions and tell you what to wear.</p>
+  <p><a class="btn" href="mailto:{{ site.Params.email }}?subject=Auburn%20Judo%20Club%20question">Email the club secretary</a></p>
+</section>
+
+{{ end }}

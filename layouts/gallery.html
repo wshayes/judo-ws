@@ -1,0 +1,34 @@
+{{ define "main" }}
+<article class="prose page">
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+</article>
+
+{{ $imgs := .Resources.ByType "image" }}
+<div class="gallery" id="gallery">
+  {{ range $i, $img := $imgs }}
+    {{ $thumb := $img.Process "resize 640x webp q78 photo" }}
+    {{ $thumb2x := $img.Process "resize 1000x webp q70 photo" }}
+    {{ $alt := $img.Title | default (printf "Judo practice at the Auburn Judo Club, photo %d" (add $i 1)) }}
+    <a class="shot" href="#photo-{{ $i }}" aria-label="Enlarge: {{ $alt }}">
+      <img src="{{ $thumb.RelPermalink }}"
+           srcset="{{ $thumb.RelPermalink }} 640w, {{ $thumb2x.RelPermalink }} 1000w"
+           sizes="(min-width: 60rem) 20rem, (min-width: 35rem) 45vw, 92vw"
+           width="{{ $thumb.Width }}" height="{{ $thumb.Height }}"
+           alt="{{ $alt }}" loading="lazy" decoding="async">
+    </a>
+  {{ end }}
+</div>
+
+{{/* Lightboxes live outside the grid so they never become grid items. */}}
+{{ range $i, $img := $imgs }}
+  {{ $full := $img.Process "resize 1400x webp q82 photo" }}
+  {{ $alt := $img.Title | default (printf "Judo practice at the Auburn Judo Club, photo %d" (add $i 1)) }}
+  <div class="lightbox" id="photo-{{ $i }}" role="dialog" aria-modal="true" aria-label="{{ $alt }}">
+    <a class="lb-close" href="#gallery" aria-label="Close enlarged photo">&times;</a>
+    <img src="{{ $full.RelPermalink }}" width="{{ $full.Width }}" height="{{ $full.Height }}"
+         alt="{{ $alt }}" loading="lazy" decoding="async">
+    <p class="lb-caption">{{ $alt }}</p>
+  </div>
+{{ end }}
+{{ end }}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .IsHome }}{{ site.Title }} · Adults-only judo in Auburn, MA{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+  <meta name="description" content="{{ .Description | default site.Params.description }}">
+  <link rel="canonical" href="{{ .Permalink }}">
+
+  {{ with resources.Get "images/judo-mark.png" }}
+    {{ $ico := .Process "resize 64x png" }}
+    <link rel="icon" type="image/png" sizes="64x64" href="{{ $ico.RelPermalink }}">
+  {{ end }}
+  <link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
+
+  {{ with resources.Get "fonts/shippori-mincho-500.woff2" }}
+    <link rel="preload" as="font" type="font/woff2" href="{{ .RelPermalink }}" crossorigin>
+  {{ end }}
+
+  {{ with resources.Get "css/main.css" }}
+    {{ $css := . | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+  {{ end }}
+
+  {{ partial "opengraph.html" . }}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <a class="brand" href="{{ "/" | relURL }}">
+      {{ with resources.Get "images/judo-mark.png" }}
+        {{ $m := .Process "resize 96x png" }}
+        <img src="{{ $m.RelPermalink }}" width="48" height="48" alt="" aria-hidden="true">
+      {{ end }}
+      <span>{{ site.Title }}</span>
+    </a>
+    <nav aria-label="Main">
+      {{ range site.Menus.main }}
+        <a href="{{ .URL }}"{{ if $.IsMenuCurrent "main" . }} aria-current="page"{{ end }}>{{ .Name }}</a>
+      {{ end }}
+    </nav>
+  </header>
+
+  <main id="main">{{ block "main" . }}{{ end }}</main>
+
+  <footer class="site-footer">
+    <div class="foot-grid">
+      <div>
+        <h2>Auburn Judo Club</h2>
+        <p>{{ site.Params.venue }}<br>{{ site.Params.address }}</p>
+        <p><a href="{{ site.Params.mapURL }}">Open in Maps</a></p>
+      </div>
+      <div>
+        <h2>Practice</h2>
+        <p>Wednesdays 6&ndash;8pm<br>Saturdays 9&ndash;11am</p>
+        <p>Adults 16 and over</p>
+      </div>
+      <div>
+        <h2>Get in touch</h2>
+        <p>Email before your first visit &mdash; classes occasionally get cancelled for holidays.</p>
+        <p><a href="mailto:{{ site.Params.email }}?subject=Auburn%20Judo%20Club%20question">Email the club secretary</a></p>
+      </div>
+    </div>
+    <p class="fine">&copy; {{ now.Year }} Auburn Judo Club &middot; <span lang="ja">柔道</span> &mdash; the gentle way</p>
+  </footer>
+</body>
+</html>
