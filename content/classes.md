@@ -1,23 +1,37 @@
 ---
 title: Classes
-menu: main
-weight: 20
+menu:
+  main:
+    weight: 20
+description: Judo classes in Auburn, MA — Wednesdays 6-8pm and Saturdays 9-11am at the Auburn Sportsman's Club.
 ---
 
-## Wednesday 6-8pm
+## When we practise
 
-## Saturday 9-11am
+**Wednesdays, 6&ndash;8pm**\
+**Saturdays, 9&ndash;11am**
 
-### The address is: 
+Classes occasionally get cancelled for holidays or club events, so it's worth
+[emailing the club secretary](mailto:william.s.hayes@gmail.com?subject=Auburn%20Judo%20Club%20question)
+before your first visit.
 
-    Auburn Sportsman’s Club Inc.
+## Where
+
+Classes are held in the **Auburn Sportsman's Club Meeting Hall**.
+
+    Auburn Sportsman's Club Inc.
     50 Elm St.
-    Auburn, Ma. 01501
+    Auburn, MA 01501
 
-### Classes are held in the Meeting Hall
+## What it costs
 
-Auburn Sportsman's Club Meeting Hall
+**$125 per year.**
 
-### The cost to join is $125 per year 
+That is simply the cost of membership to the Auburn Sportsman's Club — there's no
+separate club fee on top of it, and no monthly dues. The application process is
+described on the [Auburn Sportsman's Club website](https://auburnsportsmansclub.com/index.php/membership/).
 
-Just the cost of the membership to the Auburn Sportsman's Club. The process to apply is listed [here](https://auburnsportsmansclub.com/index.php/membership/).
+## Who it's for
+
+Adults, 16 and over. No experience is needed, and no competition is expected of
+you. If you've never set foot on a mat, you'll be in good company.
