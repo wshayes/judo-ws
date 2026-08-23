@@ -105,32 +105,20 @@ deployment hostname as the baseURL, which is why the live site's logo linked to
 `471660d2.judo-ws.pages.dev`. The workflow passes no `--baseURL`, so `hugo.toml`
 is the single source of truth.
 
-### Setup status
+### Setup status — complete
 
-Both repository secrets are already configured:
+Both repository secrets are configured:
 
 - `CLOUDFLARE_ACCOUNT_ID`
 - `CLOUDFLARE_API_TOKEN` — needs the **Cloudflare Pages → Edit** permission. A
   DNS-scoped token will not work; the publish step fails with an authentication
-  error if the permission is missing or the token expires.
+  error if the permission is missing or the token is rotated without updating
+  the secret.
 
-**One manual step remains.** Cloudflare's own git integration for the `judo-ws`
-project is still connected, so every push triggers two builds: this workflow,
-and Cloudflare's own build. Cloudflare's fails — its image is pinned to Hugo
-0.111.3, which predates the template system these layouts use.
-
-That is noisy but not dangerous: a build that fails never publishes, so it
-cannot overwrite a good deployment. To silence it:
-
-> Cloudflare → Workers & Pages → **judo-ws** → Settings → Builds & deployments →
-> disconnect the GitHub repository.
-
-This cannot be done through the API — the endpoint accepts the change and
-silently ignores it — so it has to be the dashboard.
-
-While it stays connected, ignore the failing Cloudflare deployments in the
-project's Deployments list; the one that matters is whichever this workflow
-published.
+Cloudflare's own git integration is disconnected, so this workflow is the only
+thing that builds and publishes the site. If you ever reconnect it, be aware
+that Cloudflare's build image is pinned to Hugo 0.111.3 and cannot build these
+layouts — it will fail on every push.
 
 ## Custom domain: auburnjudo.club
 
