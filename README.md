@@ -105,22 +105,32 @@ deployment hostname as the baseURL, which is why the live site's logo linked to
 `471660d2.judo-ws.pages.dev`. The workflow passes no `--baseURL`, so `hugo.toml`
 is the single source of truth.
 
-### First-time setup (once)
+### Setup status
 
-1. **Create a Cloudflare API token** with the **Cloudflare Pages → Edit**
-   permission (Cloudflare dashboard → My Profile → API Tokens). The DNS token in
-   `~/.cloudflare.env` is *not* sufficient — it cannot touch Pages.
-2. Add it to the repository: **Settings → Secrets and variables → Actions → New
-   repository secret**, named `CLOUDFLARE_API_TOKEN`.
-   (`CLOUDFLARE_ACCOUNT_ID` is already set.)
-3. **Turn off Cloudflare's own git integration** for the `judo-ws` Pages project
-   (Cloudflare → Workers & Pages → judo-ws → Settings → Builds & deployments →
-   disconnect the GitHub repo). Otherwise every push triggers two builds: this
-   workflow, and Cloudflare's own failing Hugo 0.111.3 build.
+Both repository secrets are already configured:
 
-Until step 1 and 2 are done the workflow will fail at the publish step with an
-authentication error. Everything before that step still runs, so a failure there
-means the build itself was fine.
+- `CLOUDFLARE_ACCOUNT_ID`
+- `CLOUDFLARE_API_TOKEN` — needs the **Cloudflare Pages → Edit** permission. A
+  DNS-scoped token will not work; the publish step fails with an authentication
+  error if the permission is missing or the token expires.
+
+**One manual step remains.** Cloudflare's own git integration for the `judo-ws`
+project is still connected, so every push triggers two builds: this workflow,
+and Cloudflare's own build. Cloudflare's fails — its image is pinned to Hugo
+0.111.3, which predates the template system these layouts use.
+
+That is noisy but not dangerous: a build that fails never publishes, so it
+cannot overwrite a good deployment. To silence it:
+
+> Cloudflare → Workers & Pages → **judo-ws** → Settings → Builds & deployments →
+> disconnect the GitHub repository.
+
+This cannot be done through the API — the endpoint accepts the change and
+silently ignores it — so it has to be the dashboard.
+
+While it stays connected, ignore the failing Cloudflare deployments in the
+project's Deployments list; the one that matters is whichever this workflow
+published.
 
 ## Custom domain: auburnjudo.club
 
