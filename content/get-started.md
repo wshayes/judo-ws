@@ -12,7 +12,7 @@ description: How to visit your first judo class at the Auburn Judo Club in Aubur
 
 Come to a few classes and see whether you like it.
 
-Please [contact the club secretary](mailto:william.s.hayes@gmail.com?subject=Auburn%20Judo%20Club%20question)
+Please [contact the club secretary](mailto:admin@auburnjudo.club?subject=Auburn%20Judo%20Club%20question)
 to arrange a visit, since we sometimes have to cancel classes for holidays or
 other events. We can also answer any questions and make sure you turn up with
 the right clothing for your first class.

@@ -78,5 +78,5 @@ Yes — you must be 16 or older.
 
 ## Still wondering?
 
-[Email the club secretary](mailto:william.s.hayes@gmail.com?subject=Auburn%20Judo%20Club%20question).
+[Email the club secretary](mailto:admin@auburnjudo.club?subject=Auburn%20Judo%20Club%20question).
 We'd rather answer a question than have you talk yourself out of coming.

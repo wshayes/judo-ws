@@ -8,7 +8,7 @@ disableKinds = ['taxonomy', 'term', 'rss']
 
 [params]
   description = "Adults-only recreational judo in Auburn, Massachusetts. Wednesdays 6-8pm and Saturdays 9-11am. Non-competitive, fundamentals-first, judo as a lifelong sport."
-  email = 'william.s.hayes@gmail.com'
+  email = 'admin@auburnjudo.club'
   venue = "Auburn Sportsman's Club Meeting Hall"
   address = '50 Elm St., Auburn, MA 01501'
   mapURL = 'https://maps.google.com/?q=50+Elm+St,+Auburn,+MA+01501'

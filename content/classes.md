@@ -12,7 +12,7 @@ description: Judo classes in Auburn, MA — Wednesdays 6-8pm and Saturdays 9-11a
 **Saturdays, 9&ndash;11am**
 
 Classes occasionally get cancelled for holidays or club events, so it's worth
-[emailing the club secretary](mailto:william.s.hayes@gmail.com?subject=Auburn%20Judo%20Club%20question)
+[emailing the club secretary](mailto:admin@auburnjudo.club?subject=Auburn%20Judo%20Club%20question)
 before your first visit.
 
 ## Where
